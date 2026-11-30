@@ -1,0 +1,10 @@
+{
+  "name": "@hotel/shared",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest"
+  }
+}

@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Environment variables
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Docker volumes (local data)
+postgres-data/
+prometheus-data/
+grafana-data/
+
+# Test results (generated)
+resultados/*.json
+resultados/*.log
+resultados/*.txt
+
+# Coverage
+coverage/
+
+# Temp files
+*.tmp
+*.bak

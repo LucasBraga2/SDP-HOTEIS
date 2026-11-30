@@ -1,0 +1,36 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'api-gateway'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['api-gateway:4000']
+
+  - job_name: 'auth-service'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['auth-service:4001']
+
+  - job_name: 'hotel-service'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['hotel-service:4002']
+
+  - job_name: 'booking-service'
+    metrics_path: /metrics
+    dns_sd_configs:
+      - names: ['booking-service']
+        type: A
+        port: 4003
+
+  - job_name: 'payment-service'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['payment-service:4004']
+
+  - job_name: 'notification-service'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['notification-service:4005']

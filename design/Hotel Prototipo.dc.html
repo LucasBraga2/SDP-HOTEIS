@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<script src="./image-slot.js"></script>
+<style>
+body{margin:0;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue","Noto Sans",sans-serif;color:rgba(0,0,0,0.88);font-size:14px;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#1677ff;text-decoration:none}
+a:hover{color:#4096ff}
+button{font-family:inherit}
+</style>
+</helmet>
+
+<sc-if value="{{ showProtoNav }}" hint-placeholder-val="{{ true }}">
+  <div style="background:#141414;color:rgba(255,255,255,0.65);display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 16px;font-size:12px">
+    <span style="color:#fff;font-weight:600;margin-right:8px">Protótipo</span>
+    <span style="margin-right:2px">Site:</span>
+    <sc-for list="{{ navSite }}" as="n" hint-placeholder-count="6">
+      <button onClick="{{ n.go }}" style="height:24px;padding:0 10px;border-radius:4px;border:none;cursor:pointer;font-size:12px;background:{{ n.bg }};color:{{ n.color }}">{{ n.label }}</button>
+    </sc-for>
+    <span style="margin:0 2px 0 12px">Admin:</span>
+    <sc-for list="{{ navAdmin }}" as="n" hint-placeholder-count="4">
+      <button onClick="{{ n.go }}" style="height:24px;padding:0 10px;border-radius:4px;border:none;cursor:pointer;font-size:12px;background:{{ n.bg }};color:{{ n.color }}">{{ n.label }}</button>
+    </sc-for>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isSite }}" hint-placeholder-val="{{ true }}">
+  <div style="min-height:100vh;display:flex;flex-direction:column;background:#f5f5f5">
+    <header style="height:64px;background:#fff;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:24px">
+      <div onClick="{{ go.home }}" style="display:flex;align-items:center;gap:10px;cursor:pointer">
+        <div style="width:32px;height:32px;border-radius:8px;background:#1677ff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px">S</div>
+        <span style="font-size:18px;font-weight:600">Hotel Serra Azul</span>
+      </div>
+      <nav style="display:flex;align-items:center;gap:24px;font-size:14px">
+        <a href="#" onClick="{{ go.rooms }}" style="color:rgba(0,0,0,0.88)">Quartos</a>
+        <a href="#" style="color:rgba(0,0,0,0.88)">Contato</a>
+        <button onClick="{{ go.dates }}" style="height:32px;padding:0 15px;border-radius:6px;border:none;background:#1677ff;color:#fff;cursor:pointer;font-size:14px;box-shadow:0 2px 0 rgba(5,145,255,0.1)" style-hover="background:#4096ff">Reservar</button>
+      </nav>
+    </header>
+
+    <sc-if value="{{ is.home }}" hint-placeholder-val="{{ true }}">
+      <section style="position:relative;flex:1;min-height:560px;display:flex;align-items:flex-end;overflow:hidden">
+        <div style="position:absolute;inset:0"><image-slot id="hotel-hero" shape="rect" placeholder="Arraste a foto do hotel aqui"></image-slot></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.55),rgba(0,0,0,0) 60%);pointer-events:none"></div>
+        <div style="position:relative;padding:64px 48px;max-width:720px;color:#fff;display:flex;flex-direction:column;gap:16px;align-items:flex-start">
+          <span style="font-size:14px;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9">Campos do Jordão · SP</span>
+          <h1 style="margin:0;font-size:48px;line-height:1.15;font-weight:600;text-wrap:pretty">Descanse entre as montanhas</h1>
+          <p style="margin:0;font-size:18px;line-height:1.5;opacity:0.92">Quartos aconchegantes, café da manhã incluso e reserva em poucos minutos.</p>
+          <button onClick="{{ go.dates }}" style="margin-top:8px;height:48px;padding:0 28px;border-radius:8px;border:none;background:#1677ff;color:#fff;font-size:16px;font-weight:500;cursor:pointer;box-shadow:0 2px 0 rgba(5,145,255,0.1)" style-hover="background:#4096ff" style-active="background:#0958d9">Reservar agora</button>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isBooking }}" hint-placeholder-val="{{ false }}">
+      <main style="width:100%;max-width:1120px;margin:0 auto;padding:32px 24px 64px;display:flex;flex-direction:column;gap:24px">
+        <div style="background:#fff;border-radius:8px;padding:20px 24px;display:flex;gap:8px;flex-wrap:wrap">
+          <sc-for list="{{ steps }}" as="st" hint-placeholder-count="4">
+            <div style="flex:1 1 160px;display:flex;align-items:center;gap:8px;min-width:0">
+              <div style="width:32px;height:32px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;background:{{ st.bg }};color:{{ st.fg }};border:1px solid {{ st.border }}">{{ st.mark }}</div>
+              <span style="font-size:16px;white-space:nowrap;color:{{ st.titleColor }};font-weight:{{ st.weight }}">{{ st.title }}</span>
+              <div style="flex:1;height:1px;min-width:16px;background:{{ st.line }};display:{{ st.lineDisplay }}"></div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+          <div style="flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px">
+
+            <sc-if value="{{ is.dates }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#fff;border-radius:8px;border:1px solid #f0f0f0;max-width:720px">
+                <div style="padding:16px 24px;border-bottom:1px solid #f0f0f0;font-size:16px;font-weight:600">Quando você quer se hospedar?</div>
+                <div style="padding:24px;display:flex;flex-direction:column;gap:24px">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+                    <label style="display:flex;flex-direction:column;gap:8px"><span>Check-in</span>
+                      <input type="date" value="{{ checkin }}" onChange="{{ on.checkin }}" style="height:40px;padding:6px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit;color:rgba(0,0,0,0.88)" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:8px"><span>Check-out</span>
+                      <input type="date" value="{{ checkout }}" onChange="{{ on.checkout }}" style="height:40px;padding:6px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit;color:rgba(0,0,0,0.88)" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+                    </label>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+                    <div style="display:flex;flex-direction:column;gap:8px"><span>Adultos</span>
+                      <div style="display:flex;height:40px;border:1px solid #d9d9d9;border-radius:8px;overflow:hidden;width:160px">
+                        <button onClick="{{ on.decA }}" style="width:44px;border:none;border-right:1px solid #d9d9d9;background:#fafafa;cursor:pointer;font-size:18px;color:rgba(0,0,0,0.65)" style-hover="color:#1677ff">−</button>
+                        <div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:16px">{{ adults }}</div>
+                        <button onClick="{{ on.incA }}" style="width:44px;border:none;border-left:1px solid #d9d9d9;background:#fafafa;cursor:pointer;font-size:18px;color:rgba(0,0,0,0.65)" style-hover="color:#1677ff">+</button>
+                      </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px"><span>Crianças <span style="color:rgba(0,0,0,0.45)">(até 12 anos)</span></span>
+                      <div style="display:flex;height:40px;border:1px solid #d9d9d9;border-radius:8px;overflow:hidden;width:160px">
+                        <button onClick="{{ on.decC }}" style="width:44px;border:none;border-right:1px solid #d9d9d9;background:#fafafa;cursor:pointer;font-size:18px;color:rgba(0,0,0,0.65)" style-hover="color:#1677ff">−</button>
+                        <div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:16px">{{ children }}</div>
+                        <button onClick="{{ on.incC }}" style="width:44px;border:none;border-left:1px solid #d9d9d9;background:#fafafa;cursor:pointer;font-size:18px;color:rgba(0,0,0,0.65)" style-hover="color:#1677ff">+</button>
+                      </div>
+                    </div>
+                  </div>
+                  <sc-if value="{{ datesInvalid }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding:8px 12px;border-radius:8px;background:#fff2f0;border:1px solid #ffccc7;color:rgba(0,0,0,0.88)">A data de check-out precisa ser posterior ao check-in.</div>
+                  </sc-if>
+                  <sc-if value="{{ datesValid }}" hint-placeholder-val="{{ true }}">
+                    <div style="padding:8px 12px;border-radius:8px;background:#e6f4ff;border:1px solid #91caff">{{ nightsTxt }} · {{ guestsTxt }}</div>
+                  </sc-if>
+                  <div style="display:flex;justify-content:flex-end;gap:8px">
+                    <button onClick="{{ go.home }}" style="height:40px;padding:0 16px;border-radius:8px;border:1px solid #d9d9d9;background:#fff;cursor:pointer;font-size:16px;color:rgba(0,0,0,0.88)" style-hover="border-color:#4096ff;color:#4096ff">Voltar</button>
+                    <button onClick="{{ on.searchRooms }}" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:#1677ff;color:#fff;cursor:pointer;font-size:16px;opacity:{{ datesOpacity }}" style-hover="background:#4096ff">Ver quartos disponíveis</button>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ is.rooms }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap">
+                <h2 style="margin:0;font-size:20px;font-weight:600">Quartos disponíveis</h2>
+                <span style="color:rgba(0,0,0,0.45)">{{ availCount }}</span>
+              </div>
+              <sc-for list="{{ types }}" as="r" hint-placeholder-count="4">
+                <div style="background:#fff;border-radius:8px;border:1px solid #f0f0f0;display:flex;flex-wrap:wrap;overflow:hidden;opacity:{{ r.opacity }}">
+                  <div style="position:relative;flex:0 0 240px;min-height:180px">
+                    <div style="position:absolute;inset:0"><image-slot id="room-{{ r.id }}" shape="rect" placeholder="Foto do quarto"></image-slot></div>
+                  </div>
+                  <div style="flex:1 1 240px;padding:20px 24px;display:flex;flex-direction:column;gap:8px;min-width:0">
+                    <div style="font-size:18px;font-weight:600">{{ r.name }}</div>
+                    <div style="color:rgba(0,0,0,0.65)">{{ r.desc }}</div>
+                    <div style="color:rgba(0,0,0,0.65)">{{ r.capTxt }}</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+                      <sc-for list="{{ r.amen }}" as="a" hint-placeholder-count="3">
+                        <span style="font-size:12px;line-height:20px;padding:0 7px;border-radius:4px;background:#fafafa;border:1px solid #d9d9d9">{{ a }}</span>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <div style="flex:0 1 220px;padding:20px 24px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;border-left:1px solid #f0f0f0">
+                    <div style="font-size:20px;font-weight:600">{{ r.priceTxt }}</div>
+                    <div style="color:rgba(0,0,0,0.45)">por noite</div>
+                    <div style="color:rgba(0,0,0,0.65);margin-bottom:8px">Total: {{ r.totalTxt }}</div>
+                    <sc-if value="{{ r.ok }}" hint-placeholder-val="{{ true }}">
+                      <button onClick="{{ r.select }}" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:#1677ff;color:#fff;cursor:pointer;font-size:16px" style-hover="background:#4096ff">Selecionar</button>
+                    </sc-if>
+                    <sc-if value="{{ r.notOk }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size:12px;line-height:20px;padding:0 7px;border-radius:4px;background:#fff1f0;border:1px solid #ffa39e;color:#cf1322">{{ r.reason }}</span>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-for>
+              <div><button onClick="{{ go.dates }}" style="height:40px;padding:0 16px;border-radius:8px;border:1px solid #d9d9d9;background:#fff;cursor:pointer;font-size:16px;color:rgba(0,0,0,0.88)" style-hover="border-color:#4096ff;color:#4096ff">Alterar datas</button></div>
+            </sc-if>
+
+            <sc-if value="{{ is.guest }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#fff;border-radius:8px;border:1px solid #f0f0f0">
+                <div style="padding:16px 24px;border-bottom:1px solid #f0f0f0;font-size:16px;font-weight:600">Dados do hóspede responsável</div>
+                <div style="padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 16px">
+                  <label style="display:flex;flex-direction:column;gap:8px;grid-column:1/-1"><span><span style="color:#ff4d4f">* </span>Nome completo</span>
+                    <input value="{{ name }}" onChange="{{ on.name }}" placeholder="Como no documento" style="height:40px;padding:6px 11px;font-size:16px;border:1px solid {{ nameBorder }};border-radius:8px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+                    <sc-if value="{{ errors.name }}" hint-placeholder-val="{{ false }}"><span style="color:#ff4d4f">{{ errors.name }}</span></sc-if>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:8px"><span><span style="color:#ff4d4f">* </span>E-mail</span>
+                    <input type="email" value="{{ email }}" onChange="{{ on.email }}" placeholder="voce@email.com" style="height:40px;padding:6px 11px;font-size:16px;border:1px solid {{ emailBorder }};border-radius:8px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+                    <sc-if value="{{ errors.email }}" hint-placeholder-val="{{ false }}"><span style="color:#ff4d4f">{{ errors.email }}</span></sc-if>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:8px"><span>Telefone</span>
+                    <input value="{{ phone }}" onChange="{{ on.phone }}" placeholder="(11) 90000-0000" style="height:40px;padding:6px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:8px"><span>CPF</span>
+                    <input value="{{ doc }}" onChange="{{ on.doc }}" placeholder="000.000.000-00" style="height:40px;padding:6px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:8px"><span>Previsão de chegada</span>
+                    <select style="height:40px;padding:6px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit;background:#fff">
+                      <option>14:00 – 16:00</option><option>16:00 – 18:00</option><option>18:00 – 20:00</option><option>Após 20:00</option>
+                    </select>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:8px;grid-column:1/-1"><span>Observações</span>
+                    <textarea rows="3" placeholder="Alguma solicitação especial?" style="padding:8px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit;resize:vertical" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></textarea>
+                  </label>
+                </div>
+                <div style="padding:0 24px 24px;display:flex;justify-content:flex-end;gap:8px">
+                  <button onClick="{{ go.rooms }}" style="height:40px;padding:0 16px;border-radius:8px;border:1px solid #d9d9d9;background:#fff;cursor:pointer;font-size:16px;color:rgba(0,0,0,0.88)" style-hover="border-color:#4096ff;color:#4096ff">Voltar</button>
+                  <button onClick="{{ on.submitGuest }}" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:#1677ff;color:#fff;cursor:pointer;font-size:16px" style-hover="background:#4096ff">Ir para pagamento</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ is.payment }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#fff;border-radius:8px;border:1px solid #f0f0f0">
+                <div style="padding:16px 24px;border-bottom:1px solid #f0f0f0;font-size:16px;font-weight:600">Pagamento</div>
+                <div style="padding:24px;display:flex;flex-direction:column;gap:24px">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+                    <sc-for list="{{ payOpts }}" as="p" hint-placeholder-count="2">
+                      <div onClick="{{ p.pick }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px;border-radius:8px;border:1px solid {{ p.border }};background:{{ p.bg }}">
+                        <div style="width:16px;height:16px;border-radius:50%;border:{{ p.dot }};background:#fff;flex:none"></div>
+                        <div style="display:flex;flex-direction:column;gap:2px">
+                          <span style="font-size:16px;font-weight:500">{{ p.label }}</span>
+                          <span style="color:rgba(0,0,0,0.45)">{{ p.hint }}</span>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ payCard }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:20px 16px">
+                      <label style="display:flex;flex-direction:column;gap:8px;grid-column:1/-1"><span>Número do cartão</span>
+                        <input placeholder="0000 0000 0000 0000" style="height:40px;padding:6px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+                      </label>
+                      <label style="display:flex;flex-direction:column;gap:8px;grid-column:1/-1"><span>Nome impresso no cartão</span>
+                        <input placeholder="NOME SOBRENOME" style="height:40px;padding:6px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+                      </label>
+                      <label style="display:flex;flex-direction:column;gap:8px"><span>Validade</span>
+                        <input placeholder="MM/AA" style="height:40px;padding:6px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+                      </label>
+                      <label style="display:flex;flex-direction:column;gap:8px"><span>CVV</span>
+                        <input placeholder="123" style="height:40px;padding:6px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+                      </label>
+                      <label style="display:flex;flex-direction:column;gap:8px"><span>Parcelas</span>
+                        <select style="height:40px;padding:6px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit;background:#fff">
+                          <option>1x sem juros</option><option>2x sem juros</option><option>3x sem juros</option>
+                        </select>
+                      </label>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ payPix }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center">
+                      <div style="width:180px;height:180px;border:1px dashed #d9d9d9;border-radius:8px;background:#fafafa;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,0.45)">QR Code Pix</div>
+                      <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:8px">
+                        <span>Ou use o Pix copia e cola</span>
+                        <div style="display:flex">
+                          <input readonly="readonly" value="00020126580014br.gov.bcb.pix0136serraazul" style="flex:1;min-width:0;height:40px;padding:6px 11px;font-size:14px;border:1px solid #d9d9d9;border-radius:8px 0 0 8px;outline:none;font-family:monospace;color:rgba(0,0,0,0.65);background:#fafafa"></input>
+                          <button style="height:40px;padding:0 16px;border-radius:0 8px 8px 0;border:1px solid #d9d9d9;border-left:none;background:#fff;cursor:pointer;font-size:14px" style-hover="color:#4096ff">Copiar</button>
+                        </div>
+                        <span style="color:rgba(0,0,0,0.45)">O código expira em 30 minutos.</span>
+                      </div>
+                    </div>
+                  </sc-if>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span style="color:rgba(0,0,0,0.45)">Pagamento processado em ambiente seguro</span>
+                    <div style="display:flex;gap:8px">
+                      <button onClick="{{ go.guest }}" style="height:40px;padding:0 16px;border-radius:8px;border:1px solid #d9d9d9;background:#fff;cursor:pointer;font-size:16px;color:rgba(0,0,0,0.88)" style-hover="border-color:#4096ff;color:#4096ff">Voltar</button>
+                      <button onClick="{{ on.pay }}" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:#1677ff;color:#fff;cursor:pointer;font-size:16px" style-hover="background:#4096ff">Pagar {{ totalTxt }}</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+
+          <sc-if value="{{ showSummary }}" hint-placeholder-val="{{ false }}">
+            <aside style="flex:1 1 280px;max-width:360px;background:#fff;border-radius:8px;border:1px solid #f0f0f0;position:sticky;top:24px">
+              <div style="padding:16px 24px;border-bottom:1px solid #f0f0f0;font-size:16px;font-weight:600">Resumo da reserva</div>
+              <div style="padding:16px 24px;display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:rgba(0,0,0,0.45)">Check-in</span><span>{{ checkinLong }}</span></div>
+                <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:rgba(0,0,0,0.45)">Check-out</span><span>{{ checkoutLong }}</span></div>
+                <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:rgba(0,0,0,0.45)">Hóspedes</span><span>{{ guestsTxt }}</span></div>
+                <sc-if value="{{ hasRoom }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:rgba(0,0,0,0.45)">Quarto</span><span>{{ sel.name }}</span></div>
+                  <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:rgba(0,0,0,0.45)">{{ nightsTxt }} × {{ sel.priceTxt }}</span><span>{{ totalTxt }}</span></div>
+                  <div style="display:flex;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #f0f0f0;font-size:16px;font-weight:600"><span>Total</span><span>{{ totalTxt }}</span></div>
+                </sc-if>
+              </div>
+            </aside>
+          </sc-if>
+        </div>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{ is.confirmed }}" hint-placeholder-val="{{ false }}">
+      <main style="width:100%;max-width:760px;margin:0 auto;padding:48px 24px 64px">
+        <div style="background:#fff;border-radius:8px;padding:48px 32px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+          <div style="width:72px;height:72px;border-radius:50%;background:#52c41a;display:flex;align-items:center;justify-content:center">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          </div>
+          <h1 style="margin:0;font-size:24px;font-weight:600">Reserva confirmada!</h1>
+          <p style="margin:0;color:rgba(0,0,0,0.45);font-size:14px">Código <strong style="color:rgba(0,0,0,0.88)">{{ code }}</strong> · enviamos os detalhes para {{ emailShown }}</p>
+          <div style="width:100%;margin-top:16px;border:1px solid #f0f0f0;border-radius:8px;overflow:hidden;text-align:left">
+            <sc-for list="{{ confirmRows }}" as="row" hint-placeholder-count="6">
+              <div style="display:flex;border-bottom:1px solid #f0f0f0">
+                <div style="flex:0 0 180px;padding:12px 24px;background:#fafafa;color:rgba(0,0,0,0.65);border-right:1px solid #f0f0f0">{{ row.k }}</div>
+                <div style="flex:1;padding:12px 24px">{{ row.v }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:16px">
+            <button onClick="{{ on.newBooking }}" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:#1677ff;color:#fff;cursor:pointer;font-size:16px" style-hover="background:#4096ff">Voltar ao início</button>
+            <button onClick="{{ on.print }}" style="height:40px;padding:0 16px;border-radius:8px;border:1px solid #d9d9d9;background:#fff;cursor:pointer;font-size:16px;color:rgba(0,0,0,0.88)" style-hover="border-color:#4096ff;color:#4096ff">Imprimir</button>
+          </div>
+        </div>
+      </main>
+    </sc-if>
+
+    <footer style="padding:24px 32px;text-align:center;color:rgba(0,0,0,0.45);font-size:14px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap">
+      <span>Hotel Serra Azul · Av. das Hortênsias, 120 · (12) 3660-0000</span>
+      <a href="#" onClick="{{ go.login }}">Área do hotel</a>
+    </footer>
+  </div>
+</sc-if>
+
+<sc-if value="{{ is.login }}" hint-placeholder-val="{{ false }}">
+  <div style="min-height:100vh;background:#f5f5f5;display:flex;align-items:center;justify-content:center;padding:24px">
+    <div style="width:100%;max-width:400px;background:#fff;border-radius:8px;padding:40px 32px;box-shadow:0 6px 16px 0 rgba(0,0,0,0.08),0 3px 6px -4px rgba(0,0,0,0.12),0 9px 28px 8px rgba(0,0,0,0.05);display:flex;flex-direction:column;gap:20px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+        <div style="width:48px;height:48px;border-radius:10px;background:#1677ff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px">S</div>
+        <div style="font-size:20px;font-weight:600">Serra Azul · Gestão</div>
+        <div style="color:rgba(0,0,0,0.45)">Entre com sua conta da equipe</div>
+      </div>
+      <label style="display:flex;flex-direction:column;gap:8px"><span>E-mail</span>
+        <input value="{{ loginUser }}" onChange="{{ on.loginUser }}" style="height:40px;padding:6px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:8px"><span>Senha</span>
+        <input type="password" value="{{ loginPass }}" onChange="{{ on.loginPass }}" placeholder="••••••••" style="height:40px;padding:6px 11px;font-size:16px;border:1px solid #d9d9d9;border-radius:8px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+      </label>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="checked" style="accent-color:#1677ff;width:16px;height:16px;margin:0"></input>Lembrar de mim</label>
+        <a href="#">Esqueci a senha</a>
+      </div>
+      <button onClick="{{ go.map }}" style="height:40px;width:100%;border-radius:8px;border:none;background:#1677ff;color:#fff;cursor:pointer;font-size:16px" style-hover="background:#4096ff" style-active="background:#0958d9">Entrar</button>
+      <a href="#" onClick="{{ go.home }}" style="text-align:center">Voltar ao site</a>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+  <div style="min-height:100vh;display:flex;background:#f5f5f5">
+    <aside style="width:220px;flex:none;background:#001529;display:flex;flex-direction:column">
+      <div style="height:64px;display:flex;align-items:center;gap:10px;padding:0 24px;color:#fff">
+        <div style="width:28px;height:28px;border-radius:6px;background:#1677ff;display:flex;align-items:center;justify-content:center;font-weight:700">S</div>
+        <span style="font-size:16px;font-weight:600">Serra Azul</span>
+      </div>
+      <nav style="display:flex;flex-direction:column;gap:4px;padding:4px 8px">
+        <sc-for list="{{ adminMenu }}" as="m" hint-placeholder-count="3">
+          <div onClick="{{ m.go }}" style="height:40px;display:flex;align-items:center;padding:0 16px;border-radius:8px;cursor:pointer;background:{{ m.bg }};color:{{ m.color }}" style-hover="color:#fff">{{ m.label }}</div>
+        </sc-for>
+      </nav>
+    </aside>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+      <header style="height:64px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid #f0f0f0;gap:16px">
+        <div style="display:flex;flex-direction:column">
+          <span style="color:rgba(0,0,0,0.45);font-size:12px">Gestão / {{ adminTitle }}</span>
+          <span style="font-size:16px;font-weight:600">{{ adminTitle }}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:32px;height:32px;border-radius:50%;background:#1677ff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px">MC</div>
+          <span>Mariana Costa</span>
+          <button onClick="{{ go.login }}" style="height:32px;padding:0 12px;border-radius:6px;border:none;background:transparent;cursor:pointer;color:rgba(0,0,0,0.65)" style-hover="background:rgba(0,0,0,0.04)">Sair</button>
+        </div>
+      </header>
+      <main style="padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0">
+
+        <sc-if value="{{ is.map }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border-radius:8px;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px">
+              <button onClick="{{ on.mapPrev }}" style="width:32px;height:32px;border-radius:6px;border:1px solid #d9d9d9;background:#fff;cursor:pointer" style-hover="border-color:#4096ff;color:#4096ff">‹</button>
+              <button onClick="{{ on.mapToday }}" style="height:32px;padding:0 15px;border-radius:6px;border:1px solid #d9d9d9;background:#fff;cursor:pointer" style-hover="border-color:#4096ff;color:#4096ff">Hoje</button>
+              <button onClick="{{ on.mapNext }}" style="width:32px;height:32px;border-radius:6px;border:1px solid #d9d9d9;background:#fff;cursor:pointer" style-hover="border-color:#4096ff;color:#4096ff">›</button>
+              <span style="font-size:16px;font-weight:600;margin-left:8px">{{ periodTxt }}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:12px;line-height:20px;padding:0 7px;border-radius:4px;background:#e6f4ff;border:1px solid #91caff;color:#0958d9">Confirmada</span>
+              <span style="font-size:12px;line-height:20px;padding:0 7px;border-radius:4px;background:#f6ffed;border:1px solid #b7eb8f;color:#389e0d">Hospedado</span>
+              <span style="font-size:12px;line-height:20px;padding:0 7px;border-radius:4px;background:#fff7e6;border:1px solid #ffd591;color:#d46b08">Pendente</span>
+              <span style="color:rgba(0,0,0,0.45);margin:0 8px">Ocupação: {{ occupancyTxt }}</span>
+              <button onClick="{{ go.dates }}" style="height:32px;padding:0 15px;border-radius:6px;border:none;background:#1677ff;color:#fff;cursor:pointer" style-hover="background:#4096ff">+ Nova reserva</button>
+            </div>
+          </div>
+          <div style="background:#fff;border-radius:8px;overflow-x:auto">
+            <div style="min-width:960px">
+              <div style="display:flex;border-bottom:1px solid #f0f0f0;background:#fafafa">
+                <div style="flex:0 0 160px;padding:12px 16px;font-weight:600;border-right:1px solid #f0f0f0">Quarto</div>
+                <div style="flex:1;display:grid;grid-template-columns:repeat(14,minmax(0,1fr))">
+                  <sc-for list="{{ days }}" as="d" hint-placeholder-count="14">
+                    <div style="padding:8px 0;text-align:center;border-right:1px solid #f0f0f0;display:flex;flex-direction:column;gap:2px;background:{{ d.bg }}">
+                      <span style="font-size:12px;color:rgba(0,0,0,0.45)">{{ d.wd }}</span>
+                      <span style="font-weight:600">{{ d.num }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <sc-for list="{{ mapRows }}" as="row" hint-placeholder-count="8">
+                <div style="display:flex;border-bottom:1px solid #f0f0f0">
+                  <div style="flex:0 0 160px;padding:10px 16px;border-right:1px solid #f0f0f0;display:flex;flex-direction:column">
+                    <span style="font-weight:600">{{ row.num }}</span>
+                    <span style="font-size:12px;color:rgba(0,0,0,0.45)">{{ row.typeName }}</span>
+                  </div>
+                  <div style="flex:1;position:relative;min-height:56px">
+                    <div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(14,minmax(0,1fr))">
+                      <sc-for list="{{ days }}" as="d" hint-placeholder-count="14">
+                        <div style="border-right:1px solid #f0f0f0;background:{{ d.bg }}"></div>
+                      </sc-for>
+                    </div>
+                    <sc-for list="{{ row.bars }}" as="b" hint-placeholder-count="1">
+                      <div onClick="{{ b.open }}" title="{{ b.guest }}" style="position:absolute;top:10px;bottom:10px;left:{{ b.left }};width:{{ b.width }};border-radius:6px;padding:0 8px;display:flex;align-items:center;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;background:{{ b.bg }};border:1px solid {{ b.border }};color:{{ b.color }}" style-hover="box-shadow:0 2px 8px rgba(0,0,0,0.12)">{{ b.guest }}</div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ is.roomsCfg }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border-radius:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0 24px;border-bottom:1px solid #f0f0f0;gap:16px;flex-wrap:wrap">
+              <div style="display:flex;gap:32px">
+                <sc-for list="{{ cfgTabs }}" as="t" hint-placeholder-count="2">
+                  <div onClick="{{ t.pick }}" style="padding:14px 0;cursor:pointer;border-bottom:2px solid {{ t.line }};color:{{ t.color }};margin-bottom:-1px" style-hover="color:#4096ff">{{ t.label }}</div>
+                </sc-for>
+              </div>
+              <button onClick="{{ on.openRoom }}" style="height:32px;padding:0 15px;border-radius:6px;border:none;background:#1677ff;color:#fff;cursor:pointer" style-hover="background:#4096ff">+ Novo quarto</button>
+            </div>
+            <sc-if value="{{ tabRooms }}" hint-placeholder-val="{{ true }}">
+              <div style="overflow-x:auto">
+                <div style="min-width:760px">
+                  <div style="display:grid;grid-template-columns:100px 1.4fr 80px 110px 140px 100px 120px;background:#fafafa;border-bottom:1px solid #f0f0f0;font-weight:600">
+                    <div style="padding:12px 16px">Nº</div><div style="padding:12px 16px">Tipo</div><div style="padding:12px 16px">Andar</div><div style="padding:12px 16px">Capacidade</div><div style="padding:12px 16px">Diária</div><div style="padding:12px 16px">Ativo</div><div style="padding:12px 16px">Ações</div>
+                  </div>
+                  <sc-for list="{{ cfgRooms }}" as="r" hint-placeholder-count="8">
+                    <div style="display:grid;grid-template-columns:100px 1.4fr 80px 110px 140px 100px 120px;border-bottom:1px solid #f0f0f0;align-items:center" style-hover="background:#fafafa">
+                      <div style="padding:12px 16px;font-weight:600">{{ r.num }}</div>
+                      <div style="padding:12px 16px">{{ r.typeName }}</div>
+                      <div style="padding:12px 16px">{{ r.floor }}º</div>
+                      <div style="padding:12px 16px">{{ r.cap }} pessoas</div>
+                      <div style="padding:12px 16px">{{ r.priceTxt }}</div>
+                      <div style="padding:12px 16px">
+                        <div onClick="{{ r.toggle }}" style="width:44px;height:22px;border-radius:11px;position:relative;cursor:pointer;background:{{ r.swBg }}">
+                          <div style="position:absolute;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,35,11,0.2);left:{{ r.swLeft }}"></div>
+                        </div>
+                      </div>
+                      <div style="padding:12px 16px;display:flex;gap:12px"><a href="#">Editar</a><a href="#" onClick="{{ r.remove }}" style="color:#ff4d4f">Excluir</a></div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ tabTypes }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px">
+                <sc-for list="{{ typeCards }}" as="t" hint-placeholder-count="4">
+                  <div style="border:1px solid #f0f0f0;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:8px">
+                    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px;font-weight:600">{{ t.name }}</span><span style="color:rgba(0,0,0,0.45)">{{ t.countTxt }}</span></div>
+                    <label style="display:flex;flex-direction:column;gap:4px;color:rgba(0,0,0,0.65)">Diária (R$)
+                      <input type="number" value="{{ t.price }}" onChange="{{ t.setPrice }}" style="height:32px;padding:4px 11px;font-size:14px;border:1px solid #d9d9d9;border-radius:6px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:4px;color:rgba(0,0,0,0.65)">Capacidade máxima
+                      <input type="number" value="{{ t.cap }}" onChange="{{ t.setCap }}" style="height:32px;padding:4px 11px;font-size:14px;border:1px solid #d9d9d9;border-radius:6px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+                    </label>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ is.users }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border-radius:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px;gap:16px;flex-wrap:wrap">
+              <input placeholder="Buscar por nome ou e-mail" value="{{ userQuery }}" onChange="{{ on.userQuery }}" style="height:32px;width:280px;max-width:100%;padding:4px 11px;font-size:14px;border:1px solid #d9d9d9;border-radius:6px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+              <button onClick="{{ on.openUser }}" style="height:32px;padding:0 15px;border-radius:6px;border:none;background:#1677ff;color:#fff;cursor:pointer" style-hover="background:#4096ff">+ Novo usuário</button>
+            </div>
+            <div style="overflow-x:auto">
+              <div style="min-width:760px">
+                <div style="display:grid;grid-template-columns:1.6fr 1.6fr 140px 140px 90px 120px;background:#fafafa;border-top:1px solid #f0f0f0;border-bottom:1px solid #f0f0f0;font-weight:600">
+                  <div style="padding:12px 16px">Nome</div><div style="padding:12px 16px">E-mail</div><div style="padding:12px 16px">Perfil</div><div style="padding:12px 16px">Último acesso</div><div style="padding:12px 16px">Ativo</div><div style="padding:12px 16px">Ações</div>
+                </div>
+                <sc-for list="{{ userRows }}" as="u" hint-placeholder-count="4">
+                  <div style="display:grid;grid-template-columns:1.6fr 1.6fr 140px 140px 90px 120px;border-bottom:1px solid #f0f0f0;align-items:center" style-hover="background:#fafafa">
+                    <div style="padding:12px 16px;display:flex;align-items:center;gap:10px">
+                      <div style="width:32px;height:32px;border-radius:50%;background:#bae0ff;color:#0958d9;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none">{{ u.initials }}</div>
+                      <span>{{ u.name }}</span>
+                    </div>
+                    <div style="padding:12px 16px;color:rgba(0,0,0,0.65)">{{ u.email }}</div>
+                    <div style="padding:12px 16px"><span style="font-size:12px;line-height:20px;padding:0 7px;border-radius:4px;background:{{ u.tagBg }};border:1px solid {{ u.tagBorder }};color:{{ u.tagColor }}">{{ u.role }}</span></div>
+                    <div style="padding:12px 16px;color:rgba(0,0,0,0.65)">{{ u.last }}</div>
+                    <div style="padding:12px 16px">
+                      <div onClick="{{ u.toggle }}" style="width:44px;height:22px;border-radius:11px;position:relative;cursor:pointer;background:{{ u.swBg }}">
+                        <div style="position:absolute;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,35,11,0.2);left:{{ u.swLeft }}"></div>
+                      </div>
+                    </div>
+                    <div style="padding:12px 16px;display:flex;gap:12px"><a href="#">Editar</a><a href="#" onClick="{{ u.remove }}" style="color:#ff4d4f">Excluir</a></div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </main>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ bookingModal }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ on.closeModal }}" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:flex-start;justify-content:center;padding:100px 16px;z-index:100">
+    <div onClick="{{ on.stop }}" style="width:100%;max-width:480px;background:#fff;border-radius:8px;padding:20px 24px;box-shadow:0 6px 16px 0 rgba(0,0,0,0.08),0 9px 28px 8px rgba(0,0,0,0.05);display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px;font-weight:600">Reserva · {{ bk.guest }}</span><span style="font-size:12px;line-height:20px;padding:0 7px;border-radius:4px;background:{{ bk.bg }};border:1px solid {{ bk.border }};color:{{ bk.color }}">{{ bk.statusTxt }}</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <sc-for list="{{ bk.rows }}" as="row" hint-placeholder-count="5">
+          <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:rgba(0,0,0,0.45)">{{ row.k }}</span><span>{{ row.v }}</span></div>
+        </sc-for>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button onClick="{{ on.closeModal }}" style="height:32px;padding:0 15px;border-radius:6px;border:1px solid #d9d9d9;background:#fff;cursor:pointer" style-hover="border-color:#4096ff;color:#4096ff">Fechar</button>
+        <button onClick="{{ on.checkinBooking }}" style="height:32px;padding:0 15px;border-radius:6px;border:none;background:#1677ff;color:#fff;cursor:pointer" style-hover="background:#4096ff">Fazer check-in</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ roomModal }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ on.closeModal }}" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:flex-start;justify-content:center;padding:100px 16px;z-index:100">
+    <div onClick="{{ on.stop }}" style="width:100%;max-width:480px;background:#fff;border-radius:8px;padding:20px 24px;box-shadow:0 6px 16px 0 rgba(0,0,0,0.08),0 9px 28px 8px rgba(0,0,0,0.05);display:flex;flex-direction:column;gap:16px">
+      <span style="font-size:16px;font-weight:600">Novo quarto</span>
+      <label style="display:flex;flex-direction:column;gap:8px">Número
+        <input value="{{ newRoom.num }}" onChange="{{ on.nrNum }}" placeholder="Ex.: 301" style="height:32px;padding:4px 11px;font-size:14px;border:1px solid #d9d9d9;border-radius:6px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:8px">Tipo
+        <select value="{{ newRoom.type }}" onChange="{{ on.nrType }}" style="height:32px;padding:4px 11px;font-size:14px;border:1px solid #d9d9d9;border-radius:6px;outline:none;font-family:inherit;background:#fff">
+          <sc-for list="{{ typeOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
+        </select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:8px">Andar
+        <input type="number" value="{{ newRoom.floor }}" onChange="{{ on.nrFloor }}" style="height:32px;padding:4px 11px;font-size:14px;border:1px solid #d9d9d9;border-radius:6px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button onClick="{{ on.closeModal }}" style="height:32px;padding:0 15px;border-radius:6px;border:1px solid #d9d9d9;background:#fff;cursor:pointer" style-hover="border-color:#4096ff;color:#4096ff">Cancelar</button>
+        <button onClick="{{ on.saveRoom }}" style="height:32px;padding:0 15px;border-radius:6px;border:none;background:#1677ff;color:#fff;cursor:pointer" style-hover="background:#4096ff">Salvar</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ userModal }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ on.closeModal }}" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:flex-start;justify-content:center;padding:100px 16px;z-index:100">
+    <div onClick="{{ on.stop }}" style="width:100%;max-width:480px;background:#fff;border-radius:8px;padding:20px 24px;box-shadow:0 6px 16px 0 rgba(0,0,0,0.08),0 9px 28px 8px rgba(0,0,0,0.05);display:flex;flex-direction:column;gap:16px">
+      <span style="font-size:16px;font-weight:600">Novo usuário</span>
+      <label style="display:flex;flex-direction:column;gap:8px">Nome
+        <input value="{{ newUser.name }}" onChange="{{ on.nuName }}" style="height:32px;padding:4px 11px;font-size:14px;border:1px solid #d9d9d9;border-radius:6px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:8px">E-mail
+        <input value="{{ newUser.email }}" onChange="{{ on.nuEmail }}" style="height:32px;padding:4px 11px;font-size:14px;border:1px solid #d9d9d9;border-radius:6px;outline:none;font-family:inherit" style-focus="border-color:#4096ff;box-shadow:0 0 0 2px rgba(5,145,255,0.1)"></input>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:8px">Perfil
+        <select value="{{ newUser.role }}" onChange="{{ on.nuRole }}" style="height:32px;padding:4px 11px;font-size:14px;border:1px solid #d9d9d9;border-radius:6px;outline:none;font-family:inherit;background:#fff">
+          <option>Administrador</option><option>Recepção</option><option>Governança</option>
+        </select>
+      </label>
+      <div style="color:rgba(0,0,0,0.45)">Um convite com link para criar a senha será enviado ao e-mail.</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button onClick="{{ on.closeModal }}" style="height:32px;padding:0 15px;border-radius:6px;border:1px solid #d9d9d9;background:#fff;cursor:pointer" style-hover="border-color:#4096ff;color:#4096ff">Cancelar</button>
+        <button onClick="{{ on.saveUser }}" style="height:32px;padding:0 15px;border-radius:6px;border:none;background:#1677ff;color:#fff;cursor:pointer" style-hover="background:#4096ff">Convidar</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;dates&quot;,&quot;rooms&quot;,&quot;guest&quot;,&quot;payment&quot;,&quot;confirmed&quot;,&quot;login&quot;,&quot;map&quot;,&quot;roomsCfg&quot;,&quot;users&quot;],&quot;default&quot;:&quot;home&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;showProtoNav&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+const D0 = '2026-12-01';
+const dayIdx = s => Math.round((new Date(s + 'T12:00:00') - new Date(D0 + 'T12:00:00')) / 864e5);
+const dateOf = i => new Date(2026, 11, 1 + i);
+const money = n => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const longD = d => d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
+const shortD = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+const ST = {
+  confirmada: { bg: '#e6f4ff', border: '#91caff', color: '#0958d9', txt: 'Confirmada' },
+  checkin: { bg: '#f6ffed', border: '#b7eb8f', color: '#389e0d', txt: 'Hospedado' },
+  pendente: { bg: '#fff7e6', border: '#ffd591', color: '#d46b08', txt: 'Pendente' }
+};
+const ROLE = {
+  'Administrador': { bg: '#f9f0ff', border: '#d3adf7', color: '#531dab' },
+  'Recepção': { bg: '#e6f4ff', border: '#91caff', color: '#0958d9' },
+  'Governança': { bg: '#f6ffed', border: '#b7eb8f', color: '#389e0d' }
+};
+const SITE = [['home','Home'],['dates','Datas'],['rooms','Quartos'],['guest','Dados'],['payment','Pagamento'],['confirmed','Confirmada']];
+const ADMIN = [['login','Login'],['map','Mapa de reservas'],['roomsCfg','Quartos'],['users','Usuários']];
+const STEPS = [['dates','Datas'],['rooms','Quarto'],['guest','Seus dados'],['payment','Pagamento']];
+
+class Component extends DCLogic {
+  state = {
+    screen: this.props.startScreen ?? 'home',
+    checkin: '2026-12-10', checkout: '2026-12-13', adults: 2, children: 0,
+    roomType: null, name: '', email: '', phone: '', doc: '', pay: 'card', errors: {}, code: null,
+    loginUser: 'admin@serraazul.com.br', loginPass: '',
+    mapOffset: 7, selBooking: null, cfgTab: 'rooms', roomModal: false, userModal: false, userQuery: '',
+    newRoom: { num: '', type: 'std', floor: 3 }, newUser: { name: '', email: '', role: 'Recepção' },
+    types: [
+      { id: 'std', name: 'Standard', cap: 2, price: 320, desc: 'Cama de casal, vista para o jardim, 22 m²', amen: ['Wi‑Fi', 'Ar-condicionado', 'Café da manhã'] },
+      { id: 'sup', name: 'Superior', cap: 2, price: 420, desc: 'Cama queen, varanda com vista para a serra, 28 m²', amen: ['Wi‑Fi', 'Varanda', 'Frigobar', 'Café da manhã'] },
+      { id: 'fam', name: 'Família', cap: 4, price: 560, desc: 'Casal + 2 solteiros, sala integrada, 38 m²', amen: ['Wi‑Fi', 'Sofá-cama', 'Frigobar', 'Café da manhã'] },
+      { id: 'mst', name: 'Suíte Master', cap: 3, price: 780, desc: 'Cama king, lareira e banheira, 45 m²', amen: ['Wi‑Fi', 'Lareira', 'Banheira', 'Café da manhã'] }
+    ],
+    rooms: [
+      { num: '101', type: 'std', floor: 1, active: true }, { num: '102', type: 'std', floor: 1, active: true },
+      { num: '103', type: 'sup', floor: 1, active: true }, { num: '104', type: 'sup', floor: 1, active: true },
+      { num: '201', type: 'fam', floor: 2, active: true }, { num: '202', type: 'fam', floor: 2, active: true },
+      { num: '203', type: 'mst', floor: 2, active: true }, { num: '204', type: 'sup', floor: 2, active: true }
+    ],
+    bookings: [
+      { id: 1, room: '101', start: 0, nights: 3, guest: 'Ana Souza', status: 'checkin' },
+      { id: 2, room: '101', start: 5, nights: 4, guest: 'Carlos Lima', status: 'confirmada' },
+      { id: 3, room: '102', start: 2, nights: 2, guest: 'Marina Alves', status: 'confirmada' },
+      { id: 4, room: '102', start: 9, nights: 4, guest: 'Pedro Rocha', status: 'pendente' },
+      { id: 5, room: '103', start: 1, nights: 5, guest: 'Juliana Castro', status: 'confirmada' },
+      { id: 6, room: '103', start: 8, nights: 5, guest: 'Thiago Mendes', status: 'confirmada' },
+      { id: 7, room: '104', start: 6, nights: 3, guest: 'Rafael Dias', status: 'confirmada' },
+      { id: 8, room: '104', start: 10, nights: 5, guest: 'Sofia Ramos', status: 'pendente' },
+      { id: 9, room: '201', start: 3, nights: 5, guest: 'Família Oliveira', status: 'confirmada' },
+      { id: 10, room: '201', start: 10, nights: 4, guest: 'Beatriz Nunes', status: 'pendente' },
+      { id: 11, room: '202', start: 0, nights: 2, guest: 'Lucas Martins', status: 'checkin' },
+      { id: 12, room: '202', start: 13, nights: 4, guest: 'Fernanda Reis', status: 'confirmada' },
+      { id: 13, room: '203', start: 4, nights: 3, guest: 'Roberto Gomes', status: 'confirmada' },
+      { id: 14, room: '204', start: 8, nights: 4, guest: 'Camila Prado', status: 'confirmada' },
+      { id: 15, room: '203', start: 15, nights: 3, guest: 'Helena Duarte', status: 'confirmada' },
+      { id: 16, room: '101', start: 16, nights: 2, guest: 'Igor Teixeira', status: 'pendente' }
+    ],
+    users: [
+      { id: 1, name: 'Mariana Costa', email: 'admin@serraazul.com.br', role: 'Administrador', last: 'Hoje, 09:12', active: true },
+      { id: 2, name: 'João Pereira', email: 'joao@serraazul.com.br', role: 'Recepção', last: 'Hoje, 07:58', active: true },
+      { id: 3, name: 'Ana Lúcia Prado', email: 'ana.lucia@serraazul.com.br', role: 'Governança', last: 'Ontem, 18:30', active: true },
+      { id: 4, name: 'Paulo Silva', email: 'paulo@serraazul.com.br', role: 'Recepção', last: '12/11/2026', active: false }
+    ]
+  };
+
+  freeRoom(typeId, a, b) {
+    const s = this.state;
+    return s.rooms.find(r => r.active && r.type === typeId && !s.bookings.some(k => k.room === r.num && k.start < b && a < k.start + k.nights));
+  }
+
+  renderVals() {
+    const s = this.state;
+    const set = k => e => this.setState({ [k]: e.target.value });
+    const goTo = k => e => { if (e && e.preventDefault) e.preventDefault(); this.setState({ screen: k, selBooking: null, roomModal: false, userModal: false }); };
+    const go = {}; [...SITE, ...ADMIN].forEach(([k]) => go[k] = goTo(k));
+    const ci = dayIdx(s.checkin), co = dayIdx(s.checkout), nights = co - ci;
+    const guests = s.adults + s.children;
+    const typeById = id => s.types.find(t => t.id === id) || s.types[0];
+    const sel = typeById(s.roomType || 'std');
+    const total = sel.price * Math.max(nights, 0);
+    const nightsTxt = nights === 1 ? '1 noite' : `${Math.max(nights, 0)} noites`;
+    const guestsTxt = `${s.adults} adulto${s.adults > 1 ? 's' : ''}` + (s.children ? ` · ${s.children} criança${s.children > 1 ? 's' : ''}` : '');
+
+    const types = s.types.map(t => {
+      const fits = t.cap >= guests, free = !!this.freeRoom(t.id, ci, co), ok = fits && free && nights > 0;
+      return { ...t, ok, notOk: !ok, opacity: ok ? 1 : 0.6, reason: !fits ? 'Capacidade insuficiente' : 'Esgotado nestas datas',
+        priceTxt: money(t.price), totalTxt: money(t.price * Math.max(nights, 0)), capTxt: `Até ${t.cap} pessoas`,
+        select: () => this.setState({ roomType: t.id, screen: 'guest' }) };
+    });
+
+    const stepIdx = STEPS.findIndex(x => x[0] === s.screen);
+    const steps = STEPS.map(([k, title], i) => {
+      const done = i < stepIdx, cur = i === stepIdx;
+      return { title, mark: done ? '✓' : String(i + 1),
+        bg: cur ? '#1677ff' : done ? '#e6f4ff' : 'rgba(0,0,0,0.06)', fg: cur ? '#fff' : done ? '#1677ff' : 'rgba(0,0,0,0.65)',
+        border: cur || done ? '#1677ff' : 'transparent', titleColor: cur || done ? 'rgba(0,0,0,0.88)' : 'rgba(0,0,0,0.45)',
+        weight: cur ? 600 : 400, line: done ? '#1677ff' : 'rgba(5,5,5,0.06)', lineDisplay: i === STEPS.length - 1 ? 'none' : 'block' };
+    });
+
+    const navBtn = ([k, label]) => ({ label, go: goTo(k), bg: s.screen === k ? '#1677ff' : 'rgba(255,255,255,0.08)', color: s.screen === k ? '#fff' : 'rgba(255,255,255,0.75)' });
+
+    // admin map
+    const off = s.mapOffset, N = 14;
+    const days = Array.from({ length: N }, (_, i) => { const d = dateOf(off + i); const we = d.getDay() === 0 || d.getDay() === 6;
+      return { wd: d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''), num: d.getDate(), bg: we ? '#fafafa' : '#fff' }; });
+    const activeRooms = s.rooms.filter(r => r.active);
+    let occ = 0;
+    const mapRows = activeRooms.map(r => ({
+      num: r.num, typeName: typeById(r.type).name,
+      bars: s.bookings.filter(b => b.room === r.num && b.start < off + N && b.start + b.nights > off).map(b => {
+        const a = Math.max(b.start, off), e = Math.min(b.start + b.nights, off + N); occ += e - a;
+        const c = ST[b.status];
+        return { guest: b.guest, bg: c.bg, border: c.border, color: c.color,
+          left: `calc(${(a - off) / N * 100}% + 3px)`, width: `calc(${(e - a) / N * 100}% - 6px)`,
+          open: () => this.setState({ selBooking: b.id }) };
+      })
+    }));
+    const bkRaw = s.bookings.find(b => b.id === s.selBooking);
+    let bk = {};
+    if (bkRaw) { const c = ST[bkRaw.status]; const r = s.rooms.find(x => x.num === bkRaw.room); const t = typeById(r ? r.type : 'std');
+      bk = { guest: bkRaw.guest, bg: c.bg, border: c.border, color: c.color, statusTxt: c.txt, rows: [
+        { k: 'Quarto', v: `${bkRaw.room} · ${t.name}` }, { k: 'Check-in', v: longD(dateOf(bkRaw.start)) },
+        { k: 'Check-out', v: longD(dateOf(bkRaw.start + bkRaw.nights)) }, { k: 'Noites', v: bkRaw.nights },
+        { k: 'Valor', v: money(t.price * bkRaw.nights) }] }; }
+
+    const adminMenu = ADMIN.slice(1).map(([k, label]) => ({ label, go: goTo(k), bg: s.screen === k ? '#1677ff' : 'transparent', color: s.screen === k ? '#fff' : 'rgba(255,255,255,0.65)' }));
+    const sw = on => ({ swBg: on ? '#1677ff' : 'rgba(0,0,0,0.25)', swLeft: on ? '24px' : '2px' });
+    const prevent = e => e && e.preventDefault && e.preventDefault();
+
+    const cfgRooms = s.rooms.map(r => { const t = typeById(r.type); return { ...r, typeName: t.name, cap: t.cap, priceTxt: money(t.price), ...sw(r.active),
+      toggle: () => this.setState(st => ({ rooms: st.rooms.map(x => x.num === r.num ? { ...x, active: !x.active } : x) })),
+      remove: e => { prevent(e); this.setState(st => ({ rooms: st.rooms.filter(x => x.num !== r.num) })); } }; });
+    const updType = (id, k) => e => { const v = Number(e.target.value) || 0; this.setState(st => ({ types: st.types.map(t => t.id === id ? { ...t, [k]: v } : t) })); };
+    const typeCards = s.types.map(t => { const n = s.rooms.filter(r => r.type === t.id).length;
+      return { ...t, countTxt: `${n} quarto${n === 1 ? '' : 's'}`, setPrice: updType(t.id, 'price'), setCap: updType(t.id, 'cap') }; });
+    const q = s.userQuery.toLowerCase();
+    const userRows = s.users.filter(u => !q || (u.name + u.email).toLowerCase().includes(q)).map(u => { const c = ROLE[u.role];
+      return { ...u, initials: u.name.split(' ').map(w => w[0]).slice(0, 2).join(''), tagBg: c.bg, tagBorder: c.border, tagColor: c.color, ...sw(u.active),
+        toggle: () => this.setState(st => ({ users: st.users.map(x => x.id === u.id ? { ...x, active: !x.active } : x) })),
+        remove: e => { prevent(e); this.setState(st => ({ users: st.users.filter(x => x.id !== u.id) })); } }; });
+    const nested = (obj, k) => e => { const v = e.target.value; this.setState(st => ({ [obj]: { ...st[obj], [k]: v } })); };
+
+    const on = {
+      checkin: set('checkin'), checkout: set('checkout'), name: set('name'), email: set('email'), phone: set('phone'), doc: set('doc'),
+      loginUser: set('loginUser'), loginPass: set('loginPass'), userQuery: set('userQuery'),
+      incA: () => this.setState(st => ({ adults: Math.min(st.adults + 1, 6) })), decA: () => this.setState(st => ({ adults: Math.max(st.adults - 1, 1) })),
+      incC: () => this.setState(st => ({ children: Math.min(st.children + 1, 4) })), decC: () => this.setState(st => ({ children: Math.max(st.children - 1, 0) })),
+      searchRooms: () => { if (nights > 0) this.setState({ screen: 'rooms' }); },
+      submitGuest: () => { const errors = {}; if (!s.name.trim()) errors.name = 'Informe o nome completo'; if (!/\S+@\S+\.\S+/.test(s.email)) errors.email = 'Informe um e-mail válido';
+        this.setState({ errors, screen: Object.keys(errors).length ? 'guest' : 'payment' }); },
+      pay: () => { const room = this.freeRoom(sel.id, ci, co); const code = 'SA-' + Math.floor(10000 + Math.random() * 89999);
+        this.setState(st => ({ code, screen: 'confirmed', mapOffset: Math.max(0, ci - 3),
+          bookings: room ? [...st.bookings, { id: Date.now(), room: room.num, start: ci, nights, guest: st.name || 'Hóspede', status: 'confirmada' }] : st.bookings })); },
+      newBooking: () => this.setState({ screen: 'home', roomType: null, name: '', email: '', phone: '', doc: '', errors: {}, code: null }),
+      print: () => window.print(),
+      mapPrev: () => this.setState(st => ({ mapOffset: st.mapOffset - 7 })), mapNext: () => this.setState(st => ({ mapOffset: st.mapOffset + 7 })),
+      mapToday: () => this.setState({ mapOffset: 0 }),
+      closeModal: () => this.setState({ selBooking: null, roomModal: false, userModal: false }), stop: e => e.stopPropagation(),
+      checkinBooking: () => this.setState(st => ({ bookings: st.bookings.map(b => b.id === st.selBooking ? { ...b, status: 'checkin' } : b), selBooking: null })),
+      openRoom: () => this.setState({ roomModal: true, newRoom: { num: '', type: 'std', floor: 3 } }),
+      openUser: () => this.setState({ userModal: true, newUser: { name: '', email: '', role: 'Recepção' } }),
+      nrNum: nested('newRoom', 'num'), nrType: nested('newRoom', 'type'), nrFloor: nested('newRoom', 'floor'),
+      nuName: nested('newUser', 'name'), nuEmail: nested('newUser', 'email'), nuRole: nested('newUser', 'role'),
+      saveRoom: () => { const r = s.newRoom; if (!r.num.trim()) return;
+        this.setState(st => ({ roomModal: false, cfgTab: 'rooms', rooms: [...st.rooms, { num: r.num.trim(), type: r.type, floor: Number(r.floor) || 1, active: true }] })); },
+      saveUser: () => { const u = s.newUser; if (!u.name.trim()) return;
+        this.setState(st => ({ userModal: false, users: [...st.users, { id: Date.now(), name: u.name.trim(), email: u.email, role: u.role, last: 'Convite enviado', active: true }] })); }
+    };
+
+    const is = {}; [...SITE, ...ADMIN].forEach(([k]) => is[k] = s.screen === k);
+    const siteKeys = SITE.map(x => x[0]);
+    const pd = dateOf(off), pe = dateOf(off + N - 1);
+
+    return {
+      showProtoNav: this.props.showProtoNav ?? true,
+      go, on, is,
+      navSite: SITE.map(navBtn), navAdmin: ADMIN.map(navBtn),
+      isSite: siteKeys.includes(s.screen), isBooking: stepIdx >= 0, isAdmin: ['map', 'roomsCfg', 'users'].includes(s.screen),
+      steps, showSummary: ['rooms', 'guest', 'payment'].includes(s.screen), hasRoom: !!s.roomType && s.screen !== 'rooms',
+      checkin: s.checkin, checkout: s.checkout, adults: s.adults, children: s.children,
+      datesValid: nights > 0, datesInvalid: nights <= 0, datesOpacity: nights > 0 ? 1 : 0.45,
+      nightsTxt, guestsTxt, checkinLong: longD(dateOf(ci)), checkoutLong: longD(dateOf(co)),
+      types, availCount: `${types.filter(t => t.ok).length} de ${types.length} tipos disponíveis`,
+      sel: { name: sel.name, priceTxt: money(sel.price) }, totalTxt: money(total),
+      name: s.name, email: s.email, phone: s.phone, doc: s.doc, errors: s.errors,
+      nameBorder: s.errors.name ? '#ff4d4f' : '#d9d9d9', emailBorder: s.errors.email ? '#ff4d4f' : '#d9d9d9',
+      payOpts: [['card', 'Cartão de crédito', 'Até 3x sem juros'], ['pix', 'Pix', 'Aprovação imediata']].map(([k, label, hint]) => ({ label, hint,
+        border: s.pay === k ? '#1677ff' : '#d9d9d9', bg: s.pay === k ? '#e6f4ff' : '#fff', dot: s.pay === k ? '5px solid #1677ff' : '1px solid #d9d9d9',
+        pick: () => this.setState({ pay: k }) })),
+      payCard: s.pay === 'card', payPix: s.pay === 'pix',
+      code: s.code || 'SA-48213', emailShown: s.email || 'seu e-mail',
+      confirmRows: [
+        { k: 'Hóspede', v: s.name || '—' }, { k: 'Quarto', v: sel.name }, { k: 'Check-in', v: longD(dateOf(ci)) + ', a partir das 14h' },
+        { k: 'Check-out', v: longD(dateOf(co)) + ', até 12h' }, { k: 'Hóspedes', v: guestsTxt },
+        { k: 'Pagamento', v: (s.pay === 'pix' ? 'Pix' : 'Cartão de crédito') + ' · ' + money(total) }],
+      loginUser: s.loginUser, loginPass: s.loginPass,
+      adminMenu, adminTitle: { map: 'Mapa de reservas', roomsCfg: 'Configuração dos quartos', users: 'Usuários do sistema' }[s.screen] || '',
+      days, mapRows, periodTxt: `${shortD(pd)} – ${shortD(pe)} ${pe.getFullYear()}`,
+      occupancyTxt: activeRooms.length ? Math.round(occ / (activeRooms.length * N) * 100) + '%' : '0%',
+      bookingModal: !!bkRaw, bk,
+      cfgTabs: [['rooms', 'Quartos'], ['types', 'Tipos e tarifas']].map(([k, label]) => ({ label, pick: () => this.setState({ cfgTab: k }),
+        line: s.cfgTab === k ? '#1677ff' : 'transparent', color: s.cfgTab === k ? '#1677ff' : 'rgba(0,0,0,0.88)' })),
+      tabRooms: s.cfgTab === 'rooms', tabTypes: s.cfgTab === 'types', cfgRooms, typeCards,
+      roomModal: s.roomModal, newRoom: s.newRoom, typeOpts: s.types.map(t => ({ id: t.id, name: t.name })),
+      userModal: s.userModal, newUser: s.newUser, userQuery: s.userQuery, userRows
+    };
+  }
+}
+</script>
+</body>
+</html>
